@@ -110,17 +110,6 @@ export default function OnboardingModal({ type, accept }: OnboardingModalProps) 
 						</ul>
 					</div>
 				),
-				webStoreLink: (contents: string) => (
-					<a
-						className="text-link"
-						href={import.meta.env.WEB_STORE_LISTING_LINK}
-						target="_blank"
-						rel="noreferrer"
-					>
-						{contents}
-					</a>
-				),
-				target: import.meta.env.TARGET,
 			})}
 		</SimpleModal>
 	);

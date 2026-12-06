@@ -30,7 +30,7 @@ export default {
 
 		const settingsDiv = document.createElement("div");
 		const renderRoSealSettings = (tabId?: string) => {
-			modifyTitle("My RoSeal Settings");
+			modifyTitle("roam settings");
 
 			render(
 				createPortal(

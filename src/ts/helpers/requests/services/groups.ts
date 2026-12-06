@@ -228,7 +228,7 @@ export type GroupDetails = {
 export type GroupRoleDetails = {
 	id: number;
 	name: string;
-	description: string;
+	description?: string;
 	rank: number;
 	memberCount: number;
 };

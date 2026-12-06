@@ -1,7 +1,6 @@
 import { useState } from "preact/hooks";
 import { getMessage } from "src/ts/helpers/i18n/getMessage";
 import { createShareLink } from "src/ts/helpers/requests/services/sharelinks";
-import { getRoSealFriendInviteLink } from "src/ts/utils/links";
 import Button from "../core/Button";
 import Loading from "../core/Loading";
 import Tooltip from "../core/Tooltip";
@@ -33,7 +32,7 @@ export default function CreateFriendLinkButton({ disabled }: CreateFriendLinkBut
 									setLoading(false);
 									setFetchedLink(true);
 
-									return new Blob([getRoSealFriendInviteLink(data.linkId)], {
+									return new Blob([data.shortUrl], {
 										type: "text/plain",
 									});
 								}),

@@ -5,7 +5,6 @@ import {
 	getMastodonLink,
 	getRobloxUrl,
 	getRolimonsUrl,
-	getRoSealWebsiteUrl,
 	getXLink,
 } from "./baseUrls.ts";
 import currentUrl from "./currentUrl.ts";
@@ -207,21 +206,19 @@ export function getRobloxSupportUrl() {
 }
 
 export function getRoSealSiteLink(path = "") {
-	return `http${import.meta.env.IS_DEV_WWW_ACCESSIBLE ? "" : "s"}://${getRoSealWebsiteUrl("")}/${path}`;
+	return `https://drain.baby/roam/${path ? `#${encodeURIComponent(path)}` : ""}`;
 }
 
-export function getRoSealChangelogLink(path = "") {
-	return getRoSealSiteLink(`changelogs#${path}`);
+export function getRoSealChangelogLink(_path = "") {
+	return "https://github.com/glumly/Roam/commits/main/";
 }
 
 export function getRoSealFriendInviteLink(code: string) {
-	return getRoSealSiteLink(`friend-invite?code=${code}`);
+	return getLink("www", `/share?code=${encodeURIComponent(code)}&type=Friend`);
 }
 
 export function getRoSealServerJoinLink(data: Record<string, string | undefined>) {
-	return getRoSealSiteLink(
-		`join?${new URLSearchParams(data as Record<string, string>).toString()}`,
-	);
+	return getLink("www", `/games/start?${new URLSearchParams(Object.entries(data).filter((entry): entry is [string, string] => entry[1] !== undefined)).toString()}`);
 }
 
 export function getBuyMeACoffeeLink(path = "") {

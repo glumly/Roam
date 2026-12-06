@@ -1,5 +1,7 @@
 import { watchOnce } from "../helpers/elements.ts";
 import { onDOMReady } from "./dom.ts";
+import { getCurrentAuthenticatedUser } from "../helpers/requests/services/account";
+import { getUserById } from "../helpers/requests/services/users";
 
 export type AuthenticatedUser = {
 	userId: number;
@@ -15,7 +17,7 @@ export type AuthenticatedUser = {
 const USER_DATA_SELECTOR = 'meta[name="user-data"]';
 
 export function isAuthenticatedSync(): boolean {
-	return document.head.querySelector(USER_DATA_SELECTOR) !== null;
+	return document.head.querySelector(USER_DATA_SELECTOR) !== null || document.body?.classList.contains("logged-in") === true;
 }
 
 export function isAuthenticated(): Promise<boolean> {
@@ -50,10 +52,23 @@ export function getAuthenticatedUserSync(
 	return undefined;
 }
 
+let currentUserRequest: Promise<AuthenticatedUser | undefined> | undefined;
+function getCurrentUserFromAPI() {
+	if (currentUserRequest) return currentUserRequest;
+	currentUserRequest = getCurrentAuthenticatedUser().then(async (user) => {
+		const details = await getUserById({ userId: user.id });
+		return { userId: user.id, username: user.name, displayName: user.displayName,
+			isUnder13: user.ageBracket === 1, created: new Date(details.created),
+			hasPremium: user.isPremium, hasPlus: user.hasRobloxSubscription,
+			hasVerifiedBadge: details.hasVerifiedBadge };
+	}).catch(() => { currentUserRequest = undefined; return undefined; });
+	return currentUserRequest;
+}
+
 export function getAuthenticatedUser(): Promise<AuthenticatedUser | undefined> {
 	return new Promise((resolve) => {
 		if (document.readyState !== "loading") {
-			return resolve(getAuthenticatedUserSync());
+			return resolve(getAuthenticatedUserSync() ?? getCurrentUserFromAPI());
 		}
 
 		let resolved = false;
@@ -65,7 +80,7 @@ export function getAuthenticatedUser(): Promise<AuthenticatedUser | undefined> {
 			resolve(
 				getAuthenticatedUserSync(
 					document.head.querySelector<HTMLElement>(USER_DATA_SELECTOR) ?? undefined,
-				),
+				) ?? getCurrentUserFromAPI(),
 			);
 		});
 

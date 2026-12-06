@@ -1,6 +1,24 @@
 import { getRobloxUrl } from "src/ts/utils/baseUrls";
 import { getOrSetCache } from "../../cache";
 import { httpClient, ROBLOX_PLACE_ID_HEADER_NAME } from "../main";
+import { type AvatarDefinitionV4, avatarFromV4, avatarModelUpdate, colorsToV4, outfitFromV4, outfitUpdate, thumbnailUpdate } from "./avatarV4";
+
+async function readAvatarV4(path = "/v4/avatar") {
+	return (await httpClient.httpRequest<AvatarDefinitionV4>({
+		url: getRobloxUrl("avatar", `${path}?${[0, 1, 2, 3, 4, 5, 6].map((value) => `selectionTypes=${value}`).join("&")}`),
+		credentials: { type: "cookies", value: true },
+	})).body;
+}
+
+async function patchAvatarV4(value: unknown) {
+	const result = (await httpClient.httpRequest<{ success: boolean; validation?: { invalidAssets?: AvatarAssetDefinition[] }; invalidAssets?: AvatarAssetDefinition[] }>({
+		method: "PATCH", url: getRobloxUrl("avatar", "/v4/avatar"),
+		body: { type: "json", value }, credentials: { type: "cookies", value: true },
+		retries: import.meta.env.ENV === "background" ? 0 : undefined,
+	})).body;
+	if (!result.success) throw new Error("Roblox rejected the avatar update");
+	return result;
+}
 
 export type GetUserCurrentlyWearingRequest = {
 	userId: number;
@@ -400,118 +418,49 @@ export async function getAvatarRules(): Promise<AvatarRestrictions> {
 }
 
 export async function getAuthenticatedUserAvatar() {
-	return (
-		await httpClient.httpRequest<UserAvatar>({
-			url: getRobloxUrl("avatar", "/v2/avatar/avatar"),
-			credentials: {
-				type: "cookies",
-				value: true,
-			},
-		})
-	).body;
+	return avatarFromV4(await readAvatarV4());
 }
 
-export async function getUserAvatar({ userId, ...request }: GetUserAvatarRequest) {
-	return (
-		await httpClient.httpRequest<UserAvatar>({
-			url: `${getRobloxUrl("avatar")}/v2/avatar/users/${userId}/avatar`,
-			search: request,
-			credentials: {
-				type: "cookies",
-				value: true,
-			},
-		})
-	).body;
+export async function getUserAvatar({ userId }: GetUserAvatarRequest) {
+	return avatarFromV4(await readAvatarV4(`/v4/avatar/users/${userId}`));
 }
 
-export async function getLegacyAuthenticatedUserAvatar() {
-	return (
-		await httpClient.httpRequest<LegacyUserAvatar>({
-			url: getRobloxUrl("avatar", "/v1/avatar"),
-			credentials: {
-				type: "cookies",
-				value: true,
-			},
-		})
-	).body;
-}
 
 export async function getUserCurrentlyWearing({ userId }: GetUserCurrentlyWearingRequest) {
-	return (
-		await httpClient.httpRequest<GetUserCurrentlyWearingResponse>({
-			url: `${getRobloxUrl("avatar")}/v1/users/${userId}/currently-wearing`,
-			credentials: {
-				type: "cookies",
-				value: true,
-			},
-		})
-	).body;
+	return { assetIds: (await getUserAvatar({ userId })).assets.map((asset) => asset.id) };
 }
 
 export async function setBodyColors(request: AvatarColors3s) {
-	await httpClient.httpRequest({
-		method: "POST",
-		url: getRobloxUrl("avatar", "/v2/avatar/set-body-colors"),
-		body: {
-			type: "json",
-			value: request,
-		},
-		credentials: {
-			type: "cookies",
-			value: true,
-		},
-		expect: { type: "none" },
-	});
+	await patchAvatarV4(avatarModelUpdate("bodyColors", colorsToV4(request)));
 }
 
 export async function updateOutfit({ outfitId, ...request }: UpdateOutfitRequest) {
-	await httpClient.httpRequest({
-		method: "PATCH",
-		url: `${getRobloxUrl("avatar")}/v3/outfits/${outfitId}`,
-		body: {
-			type: "json",
-			value: request,
-		},
-		credentials: {
-			type: "cookies",
-			value: true,
-		},
-		expect: { type: "none" },
-	});
+	const result = (await httpClient.httpRequest<{ success: boolean }>({
+		method: "PATCH", url: getRobloxUrl("avatar", `/v4/outfits/${outfitId}`),
+		body: { type: "json", value: outfitUpdate(request) }, credentials: { type: "cookies", value: true },
+	})).body;
+	if (!result.success) throw new Error("Roblox rejected the outfit update");
 }
 
 export async function createOutfit(request: PartialOutfitRequest) {
-	await httpClient.httpRequest({
-		method: "POST",
-		url: getRobloxUrl("avatar", "/v3/outfits/create"),
-		body: {
-			type: "json",
-			value: request,
-		},
-		credentials: {
-			type: "cookies",
-			value: true,
-		},
-		expect: { type: "none" },
-	});
+	const result = (await httpClient.httpRequest<{ success: boolean }>({
+		method: "POST", url: getRobloxUrl("avatar", "/v4/outfits/create"),
+		body: { type: "json", value: outfitUpdate(request, true) }, credentials: { type: "cookies", value: true },
+	})).body;
+	if (!result.success) throw new Error("Roblox rejected the outfit creation");
 }
 
 export async function getOutfitById({ outfitId }: GetOutfitByIdRequest) {
-	return (
-		await httpClient.httpRequest<OutfitRequest>({
-			url: `${getRobloxUrl("avatar")}/v3/outfits/${outfitId}/details`,
-			credentials: {
-				type: "cookies",
-				value: true,
-			},
-		})
-	).body;
+	const result = (await httpClient.httpRequest<Parameters<typeof outfitFromV4>[0]>({
+		url: getRobloxUrl("avatar", `/v4/outfits/${outfitId}/details`), credentials: { type: "cookies", value: true },
+	})).body;
+	return outfitFromV4(result);
 }
 
 export async function deleteOutfit({ outfitId }: GetOutfitByIdRequest) {
 	await httpClient.httpRequest({
-		method: "DELETE",
-		url: `${getRobloxUrl("avatar")}/v3/outfits/${outfitId}`,
+		method: "POST",
+		url: `${getRobloxUrl("avatar")}/v1/outfits/${outfitId}/delete`,
 		credentials: {
 			type: "cookies",
 			value: true,
@@ -520,86 +469,31 @@ export async function deleteOutfit({ outfitId }: GetOutfitByIdRequest) {
 	});
 }
 
-export async function setWearingAssets({ assets }: SetWearingAssetsRequest) {
-	return (
-		await httpClient.httpRequest<SetWearingAssetsResponse>({
-			method: "POST",
-			url: getRobloxUrl("avatar", "/v2/avatar/set-wearing-assets"),
-			body: {
-				type: "json",
-				value: {
-					assets,
-				},
-			},
-			credentials: {
-				type: "cookies",
-				value: true,
-			},
-		})
-	).body;
+export async function setWearingAssets({ assets }: SetWearingAssetsRequest): Promise<SetWearingAssetsResponse> {
+	const result = await patchAvatarV4(avatarModelUpdate("assets", assets));
+	const invalidAssets = result.validation?.invalidAssets ?? result.invalidAssets ?? [];
+	return { success: result.success, invalidAssets, invalidAssetIds: invalidAssets.map((item) => item.id) };
 }
 
 export async function setAvatarType({ playerAvatarType }: SetAvatarTypeRequest) {
-	await httpClient.httpRequest({
-		method: "POST",
-		url: getRobloxUrl("avatar", "/v1/avatar/set-player-avatar-type"),
-		body: {
-			type: "json",
-			value: {
-				playerAvatarType,
-			},
-		},
-		credentials: {
-			type: "cookies",
-			value: true,
-		},
-		expect: { type: "none" },
-	});
+	await patchAvatarV4(avatarModelUpdate("playerAvatarType", playerAvatarType));
 }
 
 export async function setScales(request: AvatarScales) {
-	await httpClient.httpRequest({
-		method: "POST",
-		url: getRobloxUrl("avatar", "/v1/avatar/set-scales"),
-		body: {
-			type: "json",
-			value: request,
-		},
-		credentials: {
-			type: "cookies",
-			value: true,
-		},
-		expect: { type: "none" },
-	});
+	await patchAvatarV4(avatarModelUpdate("scales", request));
 }
 
 export async function setThumbnailCustomization(request: ThumbnailCustomization) {
-	await httpClient.httpRequest({
-		method: "POST",
-		url: getRobloxUrl("avatar", "/v1/avatar/thumbnail-customization"),
-		body: {
-			type: "json",
-			value: request,
-		},
-		credentials: {
-			type: "cookies",
-			value: true,
-		},
-		retries: import.meta.env.ENV === "background" ? 0 : undefined,
-		expect: { type: "none" },
-	});
+	// Preserve the other thumbnail type; V4 updates a collection, not a single item.
+	const current = await getAvatarThumbnailCustomizations();
+	await patchAvatarV4(thumbnailUpdate([
+		...current.avatarThumbnailCustomizations.filter((item) => item.thumbnailType !== request.thumbnailType), request,
+	]));
 }
 
-export async function getAvatarThumbnailCustomizations() {
-	return (
-		await httpClient.httpRequest<GetAvatarThumbnailCustomizationsResponse>({
-			url: getRobloxUrl("avatar", "/v1/avatar/thumbnail-customizations"),
-			credentials: {
-				type: "cookies",
-				value: true,
-			},
-		})
-	).body;
+export async function getAvatarThumbnailCustomizations(): Promise<GetAvatarThumbnailCustomizationsResponse> {
+	const data = await readAvatarV4();
+	return { avatarThumbnailCustomizations: data.avatarConfigurations?.thumbnailCustomizations ?? [] };
 }
 
 export async function listUserAvatarOutfits({ userId, ...request }: ListUserAvatarOutfitsRequest) {
@@ -652,18 +546,6 @@ export async function redrawUserThumbnail() {
 	});
 }
 
-export async function getAvatarMetadata() {
-	return (
-		await httpClient.httpRequest<GetAvatarMetadataResponse>({
-			url: getRobloxUrl("avatar", "/v1/avatar/metadata"),
-			credentials: {
-				type: "cookies",
-				value: true,
-			},
-			camelizeResponse: true,
-		})
-	).body;
-}
 
 export async function fetchUserPlaceAvatar(request: FetchUserPlaceAvatarRequest) {
 	return (

@@ -261,9 +261,9 @@ export async function determineCanJoinUser(
 						universeId: presence.universeId!,
 						placeId: presence.placeId!,
 					}),
-			);
+			).catch(() => undefined);
 
-			if (openCloudPlaceData.serverSize === 1) {
+			if (openCloudPlaceData?.serverSize === 1) {
 				disabled = true;
 				message = getMessage("userJoin.inSingleplayer");
 

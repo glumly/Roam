@@ -39,7 +39,7 @@ import {
 } from "./build/utils.ts";
 
 const BASE_COMMENT_BANNER = `
- * RoSeal Extension
+ * roam Extension (derived from RoSeal)
  *
  * Copyright (C) 2022-${new Date().getFullYear()} roseal.live
  *
@@ -56,7 +56,8 @@ const BASE_COMMENT_BANNER = `
  * You should have received a copy of the GNU Affero General Public License
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  *
- * Repository: https://github.com/RoSeal-Extension/RoSeal
+ * Repository: https://github.com/glumly/Roam
+ * Original source: https://github.com/RoSeal-Extension/RoSeal
 `;
 
 const COMMON_COMMENT_BANNER = `/*${BASE_COMMENT_BANNER}*/`;
@@ -190,7 +191,7 @@ export type WriteDNRRuleProps = {
 };
 
 export function makeUserAgentSuffix(target: Target, version: string, isDev?: boolean) {
-	return `RoSealExtension (RoSeal/${target}/${version}/${isDev ? "dev" : "prod"})`;
+	return `RoamExtension (roam/${target}/${version}/${isDev ? "dev" : "prod"})`;
 }
 
 export function writeDNRRules({
@@ -513,10 +514,10 @@ export function writeHTMLFiles({ outDir, target, isDev }: WriteHTMLFilesProps) {
 export async function convertToSafariExtension(outDir: string) {
 	if (process.platform !== "darwin") return;
 	return updateLog(
-		Bun.$`xcrun safari-web-extension-converter --copy-resources --project-location ./dist-safari/ --macos-only --no-open --app-name RoSeal --no-prompt --bundle-identifier com.roseal.roseal ${outDir}`.then(
+		Bun.$`xcrun safari-web-extension-converter --copy-resources --project-location ./dist-safari/ --macos-only --no-open --app-name roam --no-prompt --bundle-identifier baby.drain.roam ${outDir}`.then(
 			async () => {
 				await remove(outDir);
-				await rename("./dist-safari/RoSeal", outDir);
+				await rename("./dist-safari/roam", outDir);
 				await remove("./dist-safari/");
 			},
 		),
@@ -544,7 +545,7 @@ export async function build({
 	cspPolicy,
 }: BuildArgs) {
 	console.info(
-		`Building RoSeal for ${target} ${kleur.gray(
+		`Building roam for ${target} ${kleur.gray(
 			`[${targetBase}, ${isDev ? "development" : "production"}]`,
 		)}`,
 	);

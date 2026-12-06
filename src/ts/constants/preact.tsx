@@ -1,4 +1,2 @@
-import { SEAL_EMOJI_CODE } from "./misc";
-
-// @ts-expect-error: Web compoennt, ignore error
-export const SEAL_EMOJI_COMPONENT = <roseal-font>{SEAL_EMOJI_CODE}</roseal-font>;
+// Keep the substitution identifier for inherited translations, without the old mascot branding.
+export const SEAL_EMOJI_COMPONENT = null;

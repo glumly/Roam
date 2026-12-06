@@ -2,9 +2,7 @@ import MdOutlineError from "@material-symbols/svg-400/outlined/error-fill.svg";
 import { useEffect, useState } from "preact/hooks";
 import { FEATURE_STORAGE_KEY } from "src/ts/helpers/features/constants";
 import { getMessage } from "src/ts/helpers/i18n/getMessage";
-import { getRoSealUrl } from "src/ts/utils/baseUrls";
 import { initialLaunchDataFetch } from "src/ts/utils/interastral";
-import useHasPermissions from "../../hooks/useHasPermissions";
 import usePromise from "../../hooks/usePromise";
 
 export default function SettingsAlerts() {
@@ -15,12 +13,6 @@ export default function SettingsAlerts() {
 				.then(() => true)
 				.catch(() => false),
 		[],
-	);
-	const rosealSiteAccessible = useHasPermissions(
-		{
-			origins: [`*://${getRoSealUrl("*", "/*")}`],
-		},
-		true,
 	);
 
 	const [featuresLoaded, setFeaturesLoaded] = useState<boolean | undefined>(undefined);
@@ -44,8 +36,6 @@ export default function SettingsAlerts() {
 
 	if (storageAccessible === false) {
 		alertCase = "storageUnavailable";
-	} else if (!rosealSiteAccessible) {
-		alertCase = "rosealPermissionRequired";
 	} else if (featuresLoaded === false) {
 		alertCase = "otherReason";
 	}

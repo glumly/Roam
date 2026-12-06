@@ -33,6 +33,7 @@ export async function generateCodeChallenge(codeVerifier: string) {
 }
 
 export async function generateOAuthTokenForUser(userId: number) {
+	if (!import.meta.env.ROBLOX_OAUTH_CLIENT_ID) throw new Error("Cloud authorization is unavailable in this independent roam build.");
 	const codeVerifier = generateCodeVerifier();
 	const challenge = await generateCodeChallenge(codeVerifier);
 	const state = crypto.randomUUID();
@@ -91,6 +92,7 @@ export async function tryOAuthRequest<T>(
 	}
 
 	if (expired) {
+		if (!import.meta.env.ROBLOX_OAUTH_CLIENT_ID) throw new Error("Cloud authorization renewal requires roam's own Roblox OAuth application.");
 		try {
 			const tokenData = await redeemRobloxOAuthToken({
 				clientId: import.meta.env.ROBLOX_OAUTH_CLIENT_ID,

@@ -1,40 +1,34 @@
-# The RoSeal Extension
-* Copyright (C) 2022-2026 roseal.live
-* Licensed under the [AGPL-3.0](LICENSE) license
+# roam
 
-<a href="https://www.roseal.live/download/chrome" title="Download on the Chrome Web Store">
-  <img src="https://developer.chrome.com/static/docs/webstore/branding/image/iNEddTyWiMfLSwFD6qGq.png" width="340px" height="96px">
-</a>
-<a href="https://www.roseal.live/download/firefox" title="Download on the Firefox Add-Ons Store">
-  <img src="https://blog.mozilla.org/addons/files/2020/04/get-the-addon-fx-apr-2020.svg" width="340px" height="96px">
-</a>
-<br />
-<a href="https://www.roseal.live/download/edge" title="Download on the Edge Add-Ons Store">
-  Download on the Edge Add-Ons store
-</a>
+An independent Roblox browser extension maintained by coy / drain, derived from
+[RoSeal](https://github.com/RoSeal-Extension/RoSeal).
 
-## Building the Extension
-### Prerequisites
-- Install [Bun](https://bun.sh)
-  - If you already have Bun installed, please make sure it is up-to-date with `bun upgrade`
-- Install zip if it is not already installed (Linux)
-  - run `sudo apt-get install zip`
+Original Copyright (C) 2022-2026 roseal.live. Licensed under [AGPL-3.0](LICENSE).
+This is not an official RoSeal or Roblox release.
 
-### Commands
-* For Firefox code reviewers, please just use `bun run build --target firefox --release`. If you omit `--release`, it will create a development build, which will not match checksum of the submitted build.
+Downloads and installation: https://drain.baby/roam/
 
-- `bun run build --target <TARGET> [--release]`
-  * TARGET = "chrome" | "firefox" | "edge" | "safari"
-    * Safari target is currently unused and "experimental".
-    * Edge target really is just "chrome" but different env just *incase* we need to do anything related to store policy changes.
-  * Omit the brackets in `[--release]` for a release build, omit entirely for a development build.
-  * Builds to the `dist/` directory
+Source and issues: https://github.com/glumly/Roam
 
-- `bun run redist`
-  * This will build the extension for all targets for redistribution.
-  * Builds to the `builds-dist/` directory
+## Build
 
-## Reminders (Development)
-- The port for the dev WS server is `2923`, as in Gaia's birthdate
-- The port for the dev API server is `4121`, as in Mizore's birthdate
-- The port for the dev WWW server is `359_22`, as in RoSeal's release date
+Install Bun, then run:
+
+```sh
+bun install --frozen-lockfile
+bun ./scripts/build.ts --target chrome --release
+```
+
+The unpacked extension is written to `dist/`. Firefox builds use `--target firefox`.
+Firefox installation requires signing or temporary loading in Developer Edition.
+No store release is implied. `src/manifest.jsonc` is the release identity.
+
+## Compatibility
+
+Internal `roseal` settings keys, CSS classes and protocol identifiers are retained
+so existing data continues to work. Export/import remains in settings > management.
+Accounts Manager credentials are excluded from transferable exports.
+Keep your existing unpacked folder and click Reload after updating its files.
+
+See [FORK-NOTES.md](FORK-NOTES.md) and [COMPATIBILITY.md](COMPATIBILITY.md) for changes,
+verified behavior, external service dependencies and current limitations.

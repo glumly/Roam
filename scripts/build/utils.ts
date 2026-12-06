@@ -8,6 +8,7 @@ import { parse as parseJSONC } from "jsonc-parser";
 import walk from "klaw";
 import kleur from "kleur";
 import { makeUserAgentSuffix } from "scripts/build.ts";
+import { brandMessage } from "./branding";
 import {
 	DEV_SERVER_API_PORT,
 	DEV_SERVER_WWW_PORT,
@@ -401,7 +402,7 @@ export function handleI18NNamespace(
 			}
 
 			transform[setKey] = {
-				message: value,
+				message: brandMessage(setKey, value),
 			};
 		} else if (typeof value === "object") {
 			if (
@@ -419,7 +420,7 @@ export function handleI18NNamespace(
 					transform[setKey].$context =
 						`${currentContext ? `${currentContext}; ` : ""}${value.$context || key}`;
 				}
-				transform[setKey].message = value.$message;
+				transform[setKey].message = brandMessage(setKey, value.$message);
 			}
 
 			let nextContext: string | undefined = includeContext ? currentContext : undefined;

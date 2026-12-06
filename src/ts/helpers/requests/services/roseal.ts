@@ -248,29 +248,13 @@ export async function getRoSealExperienceLinks({
 }
 
 export function getRoSealLaunchData(): Promise<RoSealLaunchData> {
-	return httpClient
-		.httpRequest<RoSealLaunchData>({
-			url: getRoSealAPIUrl("/v2/launch-data.json"),
-			credentials: {
-				type: "cookies",
-				value: true,
-			},
-			bypassCORS: true,
-		})
-		.then((res) => res.body);
+	// Independent distribution: upstream launch flags must not disable roam.
+	return Promise.resolve({});
 }
 
 export function getRoSealAlerts() {
-	return httpClient
-		.httpRequest<GetRoSealAlertsResponse>({
-			url: getRoSealAPIUrl("/v2/alerts.json"),
-			credentials: {
-				type: "cookies",
-				value: true,
-			},
-			bypassCORS: true,
-		})
-		.then((res) => res.body);
+	// Do not display upstream shutdown/export banners as roam announcements.
+	return Promise.resolve<GetRoSealAlertsResponse>({ agreementsUpdated: 0, alerts: [] });
 }
 
 export function getRobloxExperiments(): Promise<RobloxExperimentSection[]> {

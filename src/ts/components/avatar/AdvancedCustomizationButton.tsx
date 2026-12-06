@@ -6,8 +6,8 @@ import { getMessage } from "src/ts/helpers/i18n/getMessage";
 import type { Agent } from "src/ts/helpers/requests/services/assets";
 import {
 	type AvatarAssetDefinitionWithTypes,
-	type AvatarRestrictions,
 	getAuthenticatedUserAvatar,
+	getAvatarRules,
 } from "src/ts/helpers/requests/services/avatar";
 import { onWindowRefocus } from "src/ts/utils/dom";
 import Button from "../core/Button";
@@ -66,7 +66,9 @@ export function AdvancedCustomizationModal({ show, setShow }: AdvancedCustomizat
 		[show],
 		false,
 	);
-	const [avatarRules, setAvatarRules] = useState<AvatarRestrictions>();
+	const [avatarRules, , , , setAvatarRules] = usePromise(
+		() => show ? getAvatarRules() : undefined, [show], false,
+	);
 
 	useEffect(() => addMessageListener("avatar.setAvatarRules", setAvatarRules), []);
 

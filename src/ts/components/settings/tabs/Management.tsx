@@ -1,75 +1,18 @@
-import {
-	BLUESKY_PROFILE_HANDLE,
-	DISCORD_INVITE_CODE,
-	MASTODON_PROFILE_HANDLE,
-	ROBLOX_GROUP_ID,
-	X_PROFILE_HANDLE,
-} from "src/ts/constants/rosealSettings";
 import { getMessage } from "src/ts/helpers/i18n/getMessage";
-import {
-	getBlueskyProfileLink,
-	getDiscordInviteLink,
-	getGroupProfileLink,
-	getMastodonProfileLink,
-	getRoSealSiteLink,
-	getXProfileLink,
-} from "src/ts/utils/links";
-import useAuthenticatedUser from "../../hooks/useAuthenticatedUser";
 import DataManagement from "../other/DataManagement";
 import I18nOverrides from "../other/I18nOverrides";
 import LanguageSwitcher from "../other/LanguageSwitcher";
 
 export default function ManagementTab() {
-	const [authenticatedUser] = useAuthenticatedUser();
 
 	return (
 		<div className="management-sections-container">
 			<div className="section support-links-section">
 				<p>{getMessage("settings.management.support.message")}</p>
 				<ul className="support-methods-list">
-					{authenticatedUser?.isUnder13 === false && (
-						<>
-							<li>
-								<a
-									href={getDiscordInviteLink(DISCORD_INVITE_CODE)}
-									className="text-link"
-								>
-									{getMessage("settings.management.support.links.discord")}
-								</a>
-							</li>
-							<li>
-								<a
-									href={getBlueskyProfileLink(BLUESKY_PROFILE_HANDLE)}
-									className="text-link"
-								>
-									{getMessage("settings.management.support.links.bluesky")}
-								</a>
-							</li>
-							<li>
-								<a href={getXProfileLink(X_PROFILE_HANDLE)} className="text-link">
-									{getMessage("settings.management.support.links.x")}
-								</a>
-							</li>
-							<li>
-								<a
-									href={getMastodonProfileLink(MASTODON_PROFILE_HANDLE)}
-									className="text-link"
-								>
-									{getMessage("settings.management.support.links.mastodon")}
-								</a>
-							</li>
-						</>
-					)}
-					<li>
-						<a href={getRoSealSiteLink()} className="text-link">
-							{getMessage("settings.management.support.links.website")}
-						</a>
-					</li>
-					<li>
-						<a href={getGroupProfileLink(ROBLOX_GROUP_ID)} className="text-link">
-							{getMessage("settings.management.support.links.robloxGroup")}
-						</a>
-					</li>
+					<li><a href="https://drain.baby/roam/" className="text-link">roam downloads and help</a></li>
+					<li><a href="https://github.com/glumly/Roam/issues" className="text-link">report an issue</a></li>
+					<li><a href="https://github.com/RoSeal-Extension/RoSeal" className="text-link">original RoSeal source and credits</a></li>
 				</ul>
 			</div>
 			<div className="section roseal-language-section">

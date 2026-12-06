@@ -1,4 +1,10 @@
-# Avatar customization layout fix
+# roam history and avatar customization fixes
+
+Current independent release: roam 3.0.0. Source: https://github.com/glumly/Roam .
+Downloads: https://drain.baby/roam/ . The notes below describe the Nov22 RoSeal
+fork history; COMPATIBILITY.md records the Dec5 migration and current limits.
+Use Roam-3.0.0-chromium.zip and the corresponding source archive for this release.
+Keep the existing unpacked folder path to preserve the installed extension data.
 
 This fork is based on upstream RoSeal 2.1.68, commit
 `f3efa00b0a9b96824fa3d7c728d16785003b1750`.

@@ -78,7 +78,7 @@ export function getDomains(target?: Target, isDev?: boolean, devServers?: DevSer
 	const ROSEAL_WEBSITE_DOMAIN =
 		isDev && devServers?.IS_DEV_WWW_ACCESSIBLE
 			? `localhost:${DEV_SERVER_WWW_PORT}`
-			: "www.roseal.live";
+		: "drain.baby";
 	const ROLIMONS_DOMAIN = "{service}.rolimons.com";
 	const ROMONITOR_DOMAIN = "romonitorstats.com";
 	const MASTODON_DOMAIN = "mastodon.social";
@@ -88,10 +88,10 @@ export function getDomains(target?: Target, isDev?: boolean, devServers?: DevSer
 	const CROWDIN_DOMAIN = "crowdin.com";
 
 	const CHROME_LISTING_LINK =
-		"https://chromewebstore.google.com/detail/hfjngafpndganmdggnapblamgbfjhnof";
-	const FIREFOX_LISTING_LINK = "https://addons.mozilla.org/en-US/firefox/addon/roseal/";
+		"https://drain.baby/roam/";
+	const FIREFOX_LISTING_LINK = "https://drain.baby/roam/";
 	const EDGE_LISTING_LINK =
-		"https://microsoftedge.microsoft.com/addons/detail/emjkdffoonmeappoffiaalofdiflmela";
+		"https://drain.baby/roam/";
 
 	const TWEMOJI_EMOJI_BASE_URL = "https://cdn.jsdelivr.net/gh/jdecked/twemoji@17.0.2/assets/";
 	const FLUENTUI_EMOJI_BASE_URL =
@@ -105,8 +105,9 @@ export function getDomains(target?: Target, isDev?: boolean, devServers?: DevSer
 	const CURRENCY_CONVERSION_DATA_URL =
 		"https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.min.json";
 
-	const ROBLOX_OAUTH_CLIENT_ID = "5550176950208496010";
-	const ROBLOX_OAUTH_REDIRECT_URI = "https://api.roseal.live/v1/auth/providers/roblox/redirect";
+	// roam must not authorize users against the original author's application.
+	const ROBLOX_OAUTH_CLIENT_ID = process.env.ROAM_OAUTH_CLIENT_ID ?? "";
+	const ROBLOX_OAUTH_REDIRECT_URI = process.env.ROAM_OAUTH_REDIRECT_URI ?? "";
 
 	let WEB_STORE_LISTING_LINK: string;
 	if (target === "firefox") {
